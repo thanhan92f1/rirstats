@@ -1,0 +1,8 @@
+# Synthetic test data (documentation resources only).
+2.3|arin|20261201|3|19700101|20261130|-0500
+arin|*|ipv4|*|1|summary
+arin|*|asn|*|1|summary
+arin|*|ipv6|*|1|summary
+arin|US|ipv4|203.0.113.128|128|20050101|allocated|f00dcafe01
+arin|US|asn|64510|2|20050101|assigned|f00dcafe01
+arin|CA|ipv6|2001:db8:4000::|34|20220202|allocated|f00dcafe02

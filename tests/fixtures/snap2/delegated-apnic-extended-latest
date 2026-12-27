@@ -1,0 +1,16 @@
+# Synthetic test data in the RIR delegated-extended format (later snapshot).
+# Every resource is from the documentation ranges: IPv4 RFC 5737,
+# IPv6 RFC 3849 and AS numbers RFC 5398.  None of it is real registry data.
+2.3|apnic|20261220|9|19830613|20261219|+1000
+apnic|*|asn|*|2|summary
+apnic|*|ipv4|*|5|summary
+apnic|*|ipv6|*|2|summary
+apnic|VN|asn|64496|4|20100105|allocated|A9100001
+apnic||asn|64500|2||available|
+apnic|VN|ipv4|192.0.2.0|64|20100105|allocated|A9100001
+apnic|VN|ipv4|192.0.2.64|64|20120720|allocated|A9100001
+apnic|VN|ipv4|192.0.2.128|96|20150310|assigned|A9100002
+apnic|VN|ipv4|192.0.2.224|32|20261205|allocated|A9100002
+apnic|VN|ipv4|203.0.113.0|128|20261215|allocated|A9100004
+apnic|VN|ipv6|2001:db8::|36|20110808|allocated|A9100001
+apnic|VN|ipv6|2001:db8:1000::|36|20180909|assigned|A9100002
