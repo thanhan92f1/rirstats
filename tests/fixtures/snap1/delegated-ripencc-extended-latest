@@ -1,0 +1,10 @@
+# Synthetic test data (documentation resources only).
+2|ripencc|1764806400|5|19830705|20261201|+0100
+ripencc|*|ipv4|*|2|summary
+ripencc|*|asn|*|1|summary
+ripencc|*|ipv6|*|2|summary
+ripencc|DE|ipv4|198.51.100.0|192|20190402|allocated|ripe-org-0001
+ripencc|NL|ipv4|198.51.100.192|64|20200101|assigned|ripe-org-0002
+ripencc|DE|asn|65536|8|20190402|assigned|ripe-org-0001
+ripencc|DE|ipv6|2001:db8:8000::|33|20190402|allocated|ripe-org-0001
+ripencc|ZZ|ipv6|2001:db8:2000::|35||reserved|
