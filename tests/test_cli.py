@@ -43,7 +43,7 @@ def test_country_aggregate_plain_and_v6(snap1: Path) -> None:
 def test_country_multiple_ccs_with_two_snapshots(snap1: Path, snap2: Path) -> None:
     code, out = run("country", "VN", "-a", "-f", "plain", "-d", str(snap2))
     assert (code, out) == (0, "192.0.2.0/24\n203.0.113.0/25\n")
-    code, out = run("country", "VN,JP", "-a", "-f", "json", "-d", str(snap1))
+    _, out = run("country", "VN,JP", "-a", "-f", "json", "-d", str(snap1))
     data = json.loads(out)
     assert data["query"]["cc"] == ["VN", "JP"]
     assert data["resources"] == ["192.0.2.0/24"]
@@ -54,12 +54,12 @@ def test_country_firewall_formats(snap1: Path) -> None:
     assert code == 0
     assert out.startswith("set rirstats_vn_v4 {\n\ttype ipv4_addr\n")
     assert "\t\t192.0.2.0/25,\n" in out  # always aggregated
-    code, out = run("country", "VN", "-t", "ipv6", "-f", "ipset", "-d", str(snap1))
+    _, out = run("country", "VN", "-t", "ipv6", "-f", "ipset", "-d", str(snap1))
     assert out.splitlines() == [
         "create rirstats_vn_v6 hash:net family inet6 maxelem 65536 -exist",
         "add rirstats_vn_v6 2001:db8::/35 -exist",
     ]
-    code, out = run(
+    _, out = run(
         "country", "VN", "-f", "bird", "--set-name", "vn-space", "-d", str(snap1)
     )
     assert out.startswith("define vn_space = [\n  192.0.2.0/25,\n")
@@ -67,13 +67,13 @@ def test_country_firewall_formats(snap1: Path) -> None:
 
 def test_country_asn(snap1: Path) -> None:
     assert run("country", "VN", "-t", "asn", "-a", "-d", str(snap1)) == (0, "AS64496-AS64501\n")
-    code, out = run("country", "VN", "-t", "asn", "-d", str(snap1))
+    _, out = run("country", "VN", "-t", "asn", "-d", str(snap1))
     assert [ln.split()[0] for ln in out.splitlines()] == [
         "asn",
         "AS64496-AS64499",
         "AS64500-AS64501",
     ]
-    code, out = run("country", "VN", "-t", "asn", "-f", "bird", "-d", str(snap1))
+    _, out = run("country", "VN", "-t", "asn", "-f", "bird", "-d", str(snap1))
     assert out == "define rirstats_vn_asn = [\n  64496..64501\n];\n"
     _, out = run("country", "VN", "-t", "asn", "-f", "json", "-d", str(snap1))
     assert [r["asn_first"] for r in json.loads(out)["resources"]] == [64496, 64500]
@@ -86,7 +86,7 @@ def test_country_asn_nft_is_an_error(snap1: Path, capsys: pytest.CaptureFixture[
 
 
 def test_country_csv_and_status(snap1: Path) -> None:
-    code, out = run("country", "DE,NL", "-f", "csv", "-d", str(snap1))
+    _, out = run("country", "DE,NL", "-f", "csv", "-d", str(snap1))
     rows = list(csv.DictReader(io.StringIO(out)))
     assert [r["prefix"] for r in rows] == [
         "198.51.100.0/25",
@@ -138,7 +138,7 @@ def test_lookup_not_found_and_registry_filter(snap1: Path) -> None:
 
 
 def test_lookup_json_csv_and_prefix(snap1: Path) -> None:
-    code, out = run("lookup", "192.0.2.0/25", "AS65540", "-f", "json", "-d", str(snap1))
+    _, out = run("lookup", "192.0.2.0/25", "AS65540", "-f", "json", "-d", str(snap1))
     data = json.loads(out)
     assert data[0]["matches"][0]["opaque_id"] == "A9100001"
     assert data[1]["matches"][0]["registry"] == "ripencc"
@@ -162,11 +162,11 @@ def test_org(snap1: Path) -> None:
     assert out.rstrip().endswith(
         "4 records: 128 IPv4 addresses (0.5 x /24), 0.0625 x IPv6 /32, 4 ASNs"
     )
-    code, out = run("org", "a9100001", "-f", "plain", "-a", "-d", str(snap1))
+    _, out = run("org", "a9100001", "-f", "plain", "-a", "-d", str(snap1))
     assert out == "AS64496-AS64499\n192.0.2.0/25\n2001:db8::/36\n"
-    code, out = run("org", "A9100001", "-t", "ipv4", "-f", "csv", "-d", str(snap1))
+    _, out = run("org", "A9100001", "-t", "ipv4", "-f", "csv", "-d", str(snap1))
     assert len(list(csv.DictReader(io.StringIO(out)))) == 2
-    code, out = run("org", "ripe-org-0001", "-f", "json", "--registry", "ripe", "-d", str(snap1))
+    _, out = run("org", "ripe-org-0001", "-f", "json", "--registry", "ripe", "-d", str(snap1))
     assert len(json.loads(out)["resources"]) == 3
     code, out = run("org", "A9100002", "--status", "allocated", "-d", str(snap1))
     assert code == 1
@@ -185,11 +185,11 @@ def test_stats(snap1: Path) -> None:
     assert lines[0].split()[0] == "registry"
     assert [ln.split()[0] for ln in lines[1:]] == ["apnic", "arin", "ripencc", "TOTAL"]
     assert lines[-1].split() == ["TOTAL", "7", "640", "2.5", "4", "0.875", "4", "16"]
-    code, out = run("stats", "--by", "country", "--sort", "ipv4", "--top", "2", "-f", "csv",
+    _, out = run("stats", "--by", "country", "--sort", "ipv4", "--top", "2", "-f", "csv",
                     "-d", str(snap1))
     rows = list(csv.DictReader(io.StringIO(out)))
     assert [r["country"] for r in rows] == ["VN", "DE", "TOTAL"]
-    code, out = run("stats", "--cc", "VN", "--status", "all", "-f", "json", "-d", str(snap1))
+    _, out = run("stats", "--cc", "VN", "--status", "all", "-f", "json", "-d", str(snap1))
     data = json.loads(out)
     assert data["total"]["ipv4_addresses"] == 224
     assert data["groups"][0]["key"] == "apnic"
@@ -201,15 +201,15 @@ def test_diff(snap1: Path, snap2: Path) -> None:
     lines = out.splitlines()
     assert lines[-1] == "summary: 2 delegated, 1 returned, 2 transferred, 1 changed"
     assert lines[0].startswith("- returned")
-    code, out = run("diff", str(snap1), str(snap2), "-f", "json", "--kind", "transferred")
+    _, out = run("diff", str(snap1), str(snap2), "-f", "json", "--kind", "transferred")
     data = json.loads(out)
     assert data["summary"]["transferred"] == 2
     assert [c["start"] for c in data["changes"]] == ["64510", "192.0.2.224"]
-    code, out = run("diff", str(snap1), str(snap2), "-f", "csv", "--cc", "JP")
+    _, out = run("diff", str(snap1), str(snap2), "-f", "csv", "--cc", "JP")
     rows = list(csv.DictReader(io.StringIO(out)))
     assert len(rows) == 1
     assert (rows[0]["old_cc"], rows[0]["new_cc"]) == ("JP", "VN")
-    code, out = run("diff", str(snap1), str(snap2), "-t", "asn", "--registry", "apnic")
+    _, out = run("diff", str(snap1), str(snap2), "-t", "asn", "--registry", "apnic")
     assert out.splitlines()[-1] == "summary: 0 delegated, 1 returned, 0 transferred, 0 changed"
 
 
