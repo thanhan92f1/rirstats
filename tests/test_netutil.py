@@ -36,8 +36,7 @@ def test_unaligned_start() -> None:
     assert _v4(range_to_cidrs(start, start + 6, 32)) == [
         "198.51.100.1/32",
         "198.51.100.2/31",
-        "198.51.100.4/31",
-        "198.51.100.6/32",
+        "198.51.100.4/30",
     ]
 
 
@@ -52,7 +51,7 @@ def test_single_address_and_whole_space() -> None:
     [(5, 4, 32), (-1, 3, 32), (0, 1 << 32, 32), (0, 0, 0)],
 )
 def test_invalid_ranges(first: int, last: int, bits: int) -> None:
-    with pytest.raises(ValueError, match="range|bits"):
+    with pytest.raises(ValueError, match=r"range|bits"):
         range_to_cidrs(first, last, bits)
 
 

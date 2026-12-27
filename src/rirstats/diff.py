@@ -116,7 +116,8 @@ def describe_change(change: Change) -> str:
         )
     if change.kind == "returned" and o is not None:
         return f"- {head}  {o.registry} {o.cc or '-'} {o.status} {o.opaque_id or '-'}"
-    assert o is not None and n is not None
+    assert o is not None
+    assert n is not None
     parts = []
     for f in change.fields:
         before = getattr(o, f)

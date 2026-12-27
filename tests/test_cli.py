@@ -46,7 +46,7 @@ def test_country_multiple_ccs_with_two_snapshots(snap1: Path, snap2: Path) -> No
     code, out = run("country", "VN,JP", "-a", "-f", "json", "-d", str(snap1))
     data = json.loads(out)
     assert data["query"]["cc"] == ["VN", "JP"]
-    assert data["resources"] == ["192.0.2.0/25", "192.0.2.128/25"]
+    assert data["resources"] == ["192.0.2.0/24"]
 
 
 def test_country_firewall_formats(snap1: Path) -> None:
@@ -75,7 +75,7 @@ def test_country_asn(snap1: Path) -> None:
     ]
     code, out = run("country", "VN", "-t", "asn", "-f", "bird", "-d", str(snap1))
     assert out == "define rirstats_vn_asn = [\n  64496..64501\n];\n"
-    code, out = run("country", "VN", "-t", "asn", "-f", "json", "-d", str(snap1))
+    _, out = run("country", "VN", "-t", "asn", "-f", "json", "-d", str(snap1))
     assert [r["asn_first"] for r in json.loads(out)["resources"]] == [64496, 64500]
 
 
@@ -115,7 +115,7 @@ def test_bad_status_is_a_usage_error(snap1: Path) -> None:
 
 
 def test_lookup_text(snap1: Path) -> None:
-    code, out = run("lookup", "192.0.2.200", "AS64499", "2001:db8:9::1", "-d", str(snap1))
+    code, out = run("lookup", "192.0.2.200", "AS64499", "2001:db8:9000::1", "-d", str(snap1))
     assert code == 0
     blocks = out.split("\n\n")
     assert len(blocks) == 3
@@ -142,7 +142,7 @@ def test_lookup_json_csv_and_prefix(snap1: Path) -> None:
     data = json.loads(out)
     assert data[0]["matches"][0]["opaque_id"] == "A9100001"
     assert data[1]["matches"][0]["registry"] == "ripencc"
-    code, out = run("lookup", "203.0.113.9", "-f", "csv", "-d", str(snap1))
+    _, out = run("lookup", "203.0.113.9", "-f", "csv", "-d", str(snap1))
     rows = list(csv.DictReader(io.StringIO(out)))
     assert rows[0]["status"] == "available"
     assert rows[0]["resource"] == "203.0.113.0/25"

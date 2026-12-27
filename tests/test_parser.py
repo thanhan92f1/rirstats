@@ -10,6 +10,10 @@ from rirstats.model import iso_date, normalise_registry
 from rirstats.parser import ParseError, parse_file, parse_lines, parse_record
 
 
+def _fields(line: str) -> list[str]:
+    return line.split("|")
+
+
 def test_parse_fixture_header_summaries_records(snap1: Path) -> None:
     parsed = parse_file(snap1 / "delegated-apnic-extended-latest")
     assert parsed.problems == []
@@ -31,7 +35,7 @@ def test_parse_fixture_header_summaries_records(snap1: Path) -> None:
 
 
 def test_record_fields() -> None:
-    rec = parse_record("apnic|vn|ipv4|192.0.2.128|96|20150310|ASSIGNED|A9100002".split("|"))
+    rec = parse_record(_fields("apnic|vn|ipv4|192.0.2.128|96|20150310|ASSIGNED|A9100002"))
     assert rec.registry == "apnic"
     assert rec.cc == "VN"
     assert rec.rtype == "ipv4"
@@ -47,10 +51,10 @@ def test_record_fields() -> None:
 
 
 def test_ipv6_and_asn_records() -> None:
-    v6 = parse_record("ripencc|DE|ipv6|2001:db8:8000::|33|20190402|allocated|x".split("|"))
+    v6 = parse_record(_fields("ripencc|DE|ipv6|2001:db8:8000::|33|20190402|allocated|x"))
     assert [str(n) for n in v6.networks()] == ["2001:db8:8000::/33"]
     assert v6.size == 1 << 95
-    asn = parse_record("arin|US|asn|64510|2|20050101|assigned|y|ext1|ext2".split("|"))
+    asn = parse_record(_fields("arin|US|asn|64510|2|20050101|assigned|y|ext1|ext2"))
     assert (asn.first, asn.last) == (64510, 64511)
     assert asn.extensions == ("ext1", "ext2")
     assert asn.describe() == "AS64510-AS64511"

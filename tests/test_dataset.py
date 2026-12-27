@@ -74,7 +74,7 @@ def test_networks_and_aggregation(snap1: Path) -> None:
         ("203.0.113.5", "apnic", "available", ""),
         ("203.0.113.200", "arin", "allocated", "f00dcafe01"),
         ("198.51.100.255", "ripencc", "assigned", "ripe-org-0002"),
-        ("2001:db8:9::1", "ripencc", "allocated", "ripe-org-0001"),
+        ("2001:db8:9000::1", "ripencc", "allocated", "ripe-org-0001"),
         ("2001:db8:2abc::", "ripencc", "reserved", ""),
         ("2001:db8:7fff:ffff:ffff:ffff:ffff:ffff", "arin", "allocated", "f00dcafe02"),
     ],
